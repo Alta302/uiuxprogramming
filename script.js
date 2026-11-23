@@ -51,7 +51,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function (link) {
         const target = document.getElementById(link.hash.slice(1));
         if (!target) return;
         setMenuOpen(false);
-        const heading = target.querySelector('h2');
+        const heading = target.id === 'mainContent' ? target : target.querySelector('h2');
         heading.tabIndex = -1;
         heading.focus({ preventScroll: true });
     });
@@ -77,7 +77,9 @@ const subscribeMessage = document.querySelector("#subscribeMessage");
 let isSubscribed = false;
 
 function showSubscribeMessage(message, result) {
-    subscribeMessage.textContent = message;
+    subscribeMessage.textContent = result === "error" ? `오류: ${message}` : message;
+    if (result === "error") emailInput.setAttribute("aria-invalid", "true");
+    else emailInput.removeAttribute("aria-invalid");
     subscribeMessage.classList.remove("is-success", "is-error");
 
     if (result === "success") {
@@ -283,7 +285,7 @@ function showRegistrationStep(step) {
 }
 
 function setRegistrationError(field, message) {
-    document.querySelector(`#${field.id}Error`).textContent = message;
+    document.querySelector(`#${field.id}Error`).textContent = message ? `오류: ${message}` : '';
     if (message) {
         field.setAttribute('aria-invalid', 'true');
         field.classList.remove('is-valid');
@@ -314,7 +316,21 @@ function getRegistrationError(field) {
     return '';
 }
 
+// 11주차: 날짜 입력 가까이에서 알림별 선택 가능한 소비기한을 안내합니다.
+function updateDateGuidance() {
+    const today = todayString();
+    function after(days) {
+        const date = new Date(`${today}T00:00:00Z`);
+        date.setUTCDate(date.getUTCDate() + days);
+        return date.toISOString().slice(0, 10);
+    }
+    const limits = `알림은 오늘(${today})부터 가능합니다. 3일 전 알림은 소비기한 ${after(3)}부터, 1일 전 알림은 ${after(1)}부터, 당일 알림은 ${today}부터 선택할 수 있습니다.`;
+    document.querySelector('#expiryDateHelp').textContent = `소비기한은 오늘 또는 이후 날짜를 선택하세요. ${limits}`;
+    document.querySelector('#reminderTimingHelp').textContent = limits;
+}
+
 function updateFieldFeedback(field) {
+    if (field === expiryDate) updateDateGuidance();
     const error = getRegistrationError(field);
     const valid = !field.disabled && !!field.value.trim() && !error;
     field.classList.toggle('is-valid', valid);
@@ -480,6 +496,7 @@ document.querySelector('#timingNext').addEventListener('click', goToReview);
 document.querySelector('#registrationStart').addEventListener('click', function () {
     if (isSubmitting) return;
     expiryDate.min = todayString();
+    updateDateGuidance();
     setSubmissionState('idle');
     showRegistrationStep(1);
 });
@@ -659,3 +676,5 @@ try {
     inventoryFeedback.classList.add('is-error');
     inventoryFeedback.textContent = storageFailureMessage(error);
 }
+
+updateDateGuidance();

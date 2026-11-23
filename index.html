@@ -9,6 +9,7 @@
 </head>
 
 <body>
+    <a class="skip-link" href="#mainContent">본문으로 바로 이동</a>
     <!-- UX 계획
      사용자: 자취를 하며 냉장고 속 식재료 소비기한을 자주 놓치는 1인 가구
      목적: 보유한 식재료의 소비기한을 한눈에 확인하고 낭비를 줄인다
@@ -33,7 +34,7 @@
         </nav>
     </header>
 
-    <main>
+    <main id="mainContent" tabindex="-1">
         <!-- 1. 서비스 소개 영역 -->
         <section id="about" class="content-section">
             <h2>서비스 소개</h2>
@@ -209,7 +210,7 @@
             <h2>소비기한 알림 받기</h2>
             <form id="subscribe-form" class="subscribe-form" novalidate>
                 <label class="email-field" for="email">이메일 주소
-                    <input type="email" id="email" name="email" placeholder="name@example.com" required>
+                    <input type="email" id="email" name="email" placeholder="name@example.com" autocomplete="email" aria-describedby="subscribeMessage" required>
                 </label>
                 <button id="subscribeButton" class="primary-button" type="submit">소비기한 알림 신청하기</button>
                 <button id="editEmailButton" class="primary-button" type="button" hidden>주소 수정</button>
