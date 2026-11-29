@@ -53,7 +53,8 @@ document.querySelectorAll('a[href^="#"]').forEach(function (link) {
         setMenuOpen(false);
         const heading = target.id === 'mainContent' ? target : target.querySelector('h2');
         heading.tabIndex = -1;
-        heading.focus({ preventScroll: true });
+        // 브라우저의 해시 이동이 끝난 다음 제목에 초점을 둡니다.
+        requestAnimationFrame(function () { heading.focus({ preventScroll: true }); });
     });
 });
 window.addEventListener('hashchange', function () {
@@ -187,51 +188,47 @@ previewButton.addEventListener("click", handlePreviewClick);
 handleIngredientInput();
 
 // 6주차: 선택한 탭과 연결된 패널만 활성화합니다.
-const tabs = document.querySelectorAll(".tab");
-const panels = document.querySelectorAll(".panel");
+function setupTabs(tabList) {
+    const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
 
-function activateTab(selectedTab) {
-    tabs.forEach(function (tab) {
-        const isSelected = tab === selectedTab;
-        tab.classList.toggle("is-active", isSelected);
-        tab.setAttribute("aria-selected", String(isSelected));
-        tab.tabIndex = isSelected ? 0 : -1;
-    });
-    panels.forEach(function (panel) {
-        const isSelected = `#${panel.id}` === selectedTab.dataset.target;
-        panel.classList.toggle("is-active", isSelected);
-        panel.hidden = !isSelected;
-    });
-}
-
-function handleTabClick(event) {
-    activateTab(event.currentTarget);
-}
-
-// 방향키와 Home/End로도 탭을 선택할 수 있습니다.
-function handleTabKeydown(event) {
-    const index = Array.from(tabs).indexOf(event.currentTarget);
-    let nextIndex;
-    if (event.key === "ArrowRight") {
-        nextIndex = (index + 1) % tabs.length;
-    } else if (event.key === "ArrowLeft") {
-        nextIndex = (index - 1 + tabs.length) % tabs.length;
-    } else if (event.key === "Home") {
-        nextIndex = 0;
-    } else if (event.key === "End") {
-        nextIndex = tabs.length - 1;
-    } else {
-        return;
+    function activateTab(selected) {
+        tabs.forEach(function (tab) {
+            const active = tab === selected;
+            const panel = document.getElementById(tab.getAttribute('aria-controls'));
+            tab.setAttribute('aria-selected', String(active));
+            tab.tabIndex = active ? 0 : -1;
+            tab.classList.toggle('is-active', active);
+            panel.classList.toggle('is-active', active);
+            panel.hidden = !active;
+        });
     }
-    event.preventDefault();
-    activateTab(tabs[nextIndex]);
-    tabs[nextIndex].focus();
+
+    const narrow = window.matchMedia('(max-width: 768px)');
+    function updateOrientation() {
+        tabList.setAttribute('aria-orientation', narrow.matches ? 'vertical' : 'horizontal');
+    }
+    updateOrientation();
+    narrow.addEventListener('change', updateOrientation);
+
+    tabs.forEach(function (tab, index) {
+        tab.addEventListener('click', function () { activateTab(tab); });
+        tab.addEventListener('keydown', function (event) {
+            const nextKey = narrow.matches ? 'ArrowDown' : 'ArrowRight';
+            const previousKey = narrow.matches ? 'ArrowUp' : 'ArrowLeft';
+            let next;
+            if (event.key === nextKey) next = (index + 1) % tabs.length;
+            else if (event.key === previousKey) next = (index + tabs.length - 1) % tabs.length;
+            else if (event.key === 'Home') next = 0;
+            else if (event.key === 'End') next = tabs.length - 1;
+            else return;
+            event.preventDefault();
+            activateTab(tabs[next]);
+            tabs[next].focus();
+        });
+    });
 }
 
-tabs.forEach(function (tab) {
-    tab.addEventListener("click", handleTabClick);
-    tab.addEventListener("keydown", handleTabKeydown);
-});
+document.querySelectorAll('.tabs[role="tablist"]').forEach(setupTabs);
 
 const registrationForm = document.querySelector('#registrationForm');
 const registrationFields = document.querySelector('#registrationFields');

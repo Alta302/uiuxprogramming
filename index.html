@@ -51,9 +51,9 @@
         <section id="features" class="content-section">
             <h2>주요 기능</h2>
             <div class="tabs" role="tablist" aria-label="신선노트 주요 기능">
-                <button id="tab-expiry" class="tab is-active" type="button" role="tab" aria-selected="true" aria-controls="panel-expiry" data-target="#panel-expiry">소비기한 관리</button>
-                <button id="tab-reminder" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-reminder" data-target="#panel-reminder" tabindex="-1">만료 전 알림</button>
-                <button id="tab-recipe" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-recipe" data-target="#panel-recipe" tabindex="-1">추천 레시피</button>
+                <button id="tab-expiry" class="component-control tab is-active" type="button" role="tab" aria-selected="true" aria-controls="panel-expiry">소비기한 관리</button>
+                <button id="tab-reminder" class="component-control tab" type="button" role="tab" aria-selected="false" aria-controls="panel-reminder" tabindex="-1">만료 전 알림</button>
+                <button id="tab-recipe" class="component-control tab" type="button" role="tab" aria-selected="false" aria-controls="panel-recipe" tabindex="-1">추천 레시피</button>
             </div>
             <div id="panel-expiry" class="panel is-active" role="tabpanel" aria-labelledby="tab-expiry" tabindex="0">
                 <h3>소비기한 D-day 정렬</h3>
@@ -80,6 +80,15 @@
                 <li>메인 화면에서 디데이 순으로 정리된 보관 목록을 확인합니다.</li>
                 <li>만료 전 알림을 받고 추천 레시피로 남김없이 식사를 완성합니다.</li>
             </ol>
+            <h3 class="guide-heading">식재료 등록 도움말</h3>
+            <details class="guide-item" name="registration-guide">
+                <summary class="component-control">소비기한이 내일이면 어떤 알림을 고를 수 있나요?</summary>
+                <p>1일 전(오늘) 또는 소비기한 당일을 선택하세요. 3일 전은 이미 지난 날짜입니다. 등록 화면의 날짜 칸 아래에서 알림별 시작 날짜를 확인할 수 있습니다.</p>
+            </details>
+            <details class="guide-item" name="registration-guide">
+                <summary class="component-control">보관 메모는 꼭 입력해야 하나요?</summary>
+                <p>메모는 선택 사항입니다. ‘보관 메모 남기기’를 선택했다면 보관 위치 등을 2~80자로 입력하세요. 선택을 해제하면 메모 없이 저장합니다.</p>
+            </details>
         </section>
 
         <!-- 6주차: 입력·선택·클릭에 반응하는 식재료 알림 미리보기 -->
