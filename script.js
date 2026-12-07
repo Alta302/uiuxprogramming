@@ -270,7 +270,7 @@ function reminderDateString() {
     return date.toISOString().slice(0, 10);
 }
 
-function showRegistrationStep(step) {
+function showRegistrationStep(step, moveFocus = true) {
     if (isSubmitting) return;
     registrationStep = step;
     registrationSteps.forEach(function (panel) {
@@ -278,8 +278,71 @@ function showRegistrationStep(step) {
     });
     registrationProgress.textContent = `${step + 1} / 5 · ${registrationLabels[step]}`;
     registrationRestart.hidden = step === 0;
-    document.querySelector(`.registration-step[data-step="${step}"] h3`).focus();
+    if (moveFocus) document.querySelector(`.registration-step[data-step="${step}"] h3`).focus();
+    persistDraft();
 }
+
+const draftKey = 'freshnote.registration.v1';
+const draftNotice = document.querySelector('#draftNotice');
+
+function showDraftNotice(text) {
+    draftNotice.hidden = !text;
+    draftNotice.textContent = text;
+}
+
+function persistDraft() {
+    const draft = {
+        step: registrationStep, name: foodName.value, date: expiryDate.value,
+        timing: reminderTiming.value, withMemo: addMemo.checked, memo: storageMemo.value
+    };
+    try {
+        if (draft.step === 4 || !(draft.name || draft.date || draft.timing || draft.withMemo || draft.memo)) {
+            sessionStorage.removeItem(draftKey);
+            showDraftNotice('');
+        } else {
+            sessionStorage.setItem(draftKey, JSON.stringify(draft));
+        }
+    } catch {
+        showDraftNotice('이 탭의 임시 저장소를 사용할 수 없습니다. 새로고침하면 입력 내용이 사라질 수 있습니다.');
+    }
+}
+
+function restoreDraft() {
+    let draft;
+    try {
+        const raw = sessionStorage.getItem(draftKey);
+        if (raw === null) return;
+        draft = JSON.parse(raw);
+        if (!draft || ![0, 1, 2, 3].includes(draft.step)
+            || ![draft.name, draft.date, draft.memo].every(value => typeof value === 'string')
+            || !['', '0', '1', '3'].includes(draft.timing) || typeof draft.withMemo !== 'boolean') {
+            throw new Error('Invalid draft');
+        }
+    } catch {
+        persistDraft();
+        return;
+    }
+
+    foodName.value = draft.name;
+    expiryDate.value = draft.date;
+    reminderTiming.value = draft.timing;
+    addMemo.checked = draft.withMemo;
+    storageMemo.value = draft.memo;
+    syncMemoField();
+    [foodName, expiryDate, reminderTiming].forEach(updateFieldFeedback);
+
+    let step = draft.step;
+    if (step >= 2 && (getRegistrationError(foodName) || getRegistrationError(expiryDate))) step = 1;
+    if (step === 3 && (getRegistrationError(reminderTiming) || getRegistrationError(storageMemo))) step = 2;
+    if (step === 3) renderRegistrationSummary(registrationSummary, collectRegistration());
+    showRegistrationStep(step, location.hash === '#registration');
+    showDraftNotice(step === draft.step
+        ? '이 탭에서 작성하던 내용을 복구했습니다. 이어서 입력하거나 다시 시작할 수 있습니다.'
+        : '작성 내용을 복구했습니다. 소비기한과 알림 조건을 다시 확인해 주세요.');
+}
+
+registrationForm.addEventListener('input', persistDraft);
+registrationForm.addEventListener('change', persistDraft);
 
 function setRegistrationError(field, message) {
     document.querySelector(`#${field.id}Error`).textContent = message ? `오류: ${message}` : '';
@@ -527,6 +590,7 @@ registrationRestart.addEventListener('click', function () {
     registrationResult.replaceChildren();
     setSubmissionState('idle');
     showRegistrationStep(0);
+    if (draftNotice.hidden) showDraftNotice('작성 중이던 내용을 지웠습니다. 이미 저장한 식재료는 보관 목록에 남아 있습니다.');
 });
 
 document.querySelector('#viewInventory').addEventListener('click', function () {
@@ -675,3 +739,5 @@ try {
 }
 
 updateDateGuidance();
+
+restoreDraft();
