@@ -301,6 +301,7 @@ function persistDraft() {
             showDraftNotice('');
         } else {
             sessionStorage.setItem(draftKey, JSON.stringify(draft));
+            showDraftNotice('');
         }
     } catch {
         showDraftNotice('이 탭의 임시 저장소를 사용할 수 없습니다. 새로고침하면 입력 내용이 사라질 수 있습니다.');
@@ -589,7 +590,8 @@ registrationRestart.addEventListener('click', function () {
     registrationSummary.replaceChildren();
     registrationResult.replaceChildren();
     setSubmissionState('idle');
-    showRegistrationStep(0);
+    showRegistrationStep(1, false);
+    foodName.focus();
     if (draftNotice.hidden) showDraftNotice('작성 중이던 내용을 지웠습니다. 이미 저장한 식재료는 보관 목록에 남아 있습니다.');
 });
 
