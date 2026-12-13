@@ -54,7 +54,13 @@ document.querySelectorAll('a[href^="#"]').forEach(function (link) {
         const heading = target.id === 'mainContent' ? target : target.querySelector('h2');
         heading.tabIndex = -1;
         // 브라우저의 해시 이동이 끝난 다음 제목에 초점을 둡니다.
-        requestAnimationFrame(function () { heading.focus({ preventScroll: true }); });
+        requestAnimationFrame(function () {
+            if (link.matches('.inventory-register-link') && registrationStep === 4) {
+                resetRegistration();
+                return;
+            }
+            heading.focus({ preventScroll: true });
+        });
     });
 });
 window.addEventListener('hashchange', function () {
@@ -578,8 +584,9 @@ document.querySelectorAll('#registration [data-back]').forEach(function (button)
 });
 addMemo.addEventListener('change', syncMemoField);
 
-registrationRestart.addEventListener('click', function () {
+function resetRegistration() {
     if (isSubmitting) return;
+    const wasComplete = registrationStep === 4;
     registrationForm.reset();
     lastSavedId = null;
     [foodName, expiryDate, reminderTiming, storageMemo].forEach(function (field) {
@@ -592,8 +599,13 @@ registrationRestart.addEventListener('click', function () {
     setSubmissionState('idle');
     showRegistrationStep(1, false);
     foodName.focus();
-    if (draftNotice.hidden) showDraftNotice('작성 중이던 내용을 지웠습니다. 이미 저장한 식재료는 보관 목록에 남아 있습니다.');
-});
+    if (draftNotice.hidden) {
+        showDraftNotice(wasComplete ? '새 식재료를 입력하세요. 저장한 식재료는 보관 목록에 남아 있습니다.'
+            : '작성 중이던 내용을 지웠습니다. 이미 저장한 식재료는 보관 목록에 남아 있습니다.');
+    }
+}
+
+registrationRestart.addEventListener('click', resetRegistration);
 
 document.querySelector('#viewInventory').addEventListener('click', function () {
     // 앞서 선택한 필터 때문에 방금 등록한 식재료가 가려지지 않도록 합니다.
